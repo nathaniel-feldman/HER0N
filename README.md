@@ -2,6 +2,8 @@
 
 A 3D-printed, twin-hull fishing boat you drive from your laptop, with a live camera, a GPS map and a bait release.
 
+**[Drive it in your browser](https://her0n-simulator.vercel.app)**: a physics-based simulator of this boat, no download needed ([code](https://github.com/nathaniel-feldman/HER0N-simulator)).
+
 ![HER0N on a workbench](docs/images/boat.jpg)
 
 **Status:** remote-controlled over Wi-Fi. It does not steer itself yet; autonomous navigation is a goal, not a feature.
