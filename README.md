@@ -13,7 +13,7 @@ A 3D-printed, twin-hull fishing boat you drive from your laptop, with a live cam
 3. **[Put it together](docs/assembly.md)**: assembly steps and first tests
 4. **[Set up the software](software/)**: install the code on the Pi and drive
 
-No boat yet? You can [try the control page in simulation](software/#try-it-without-a-boat) with only Python.
+No boat yet? You can [try the control page in simulation](software/README.md#try-it-without-a-boat) with only Python.
 
 ![Control page in simulation, showing the camera, map and motor controls](docs/images/control-page.jpg)
 
