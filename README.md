@@ -17,13 +17,6 @@ No boat yet? You can [try the control page in simulation](software/#try-it-witho
 
 ![Control page in simulation, showing the camera, map and motor controls](docs/images/control-page.jpg)
 
-## Safety
-
-- **The propellers are exposed and can cut you badly.** Take them off for all bench testing. Keep hands, hair and people clear.
-- **Unplug the LiPo battery** before touching the wiring. Charge it with a LiPo charger, never unattended.
-- **Keep the boat on a line.** It only works within Wi-Fi range. The motors stop if the connection drops, so it will drift.
-- Never swim or walk on ice to get it back.
-
 ## Credits
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, displayed with [Leaflet](https://leafletjs.com). Motor signals use [pigpio](https://github.com/joan2937/pigpio).
