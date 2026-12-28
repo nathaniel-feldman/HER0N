@@ -1,0 +1,9 @@
+key
+*.app/
+__pycache__/
+*.pyc
+compass*.json
+servo*.json
+server.pid
+.DS_Store
+.env

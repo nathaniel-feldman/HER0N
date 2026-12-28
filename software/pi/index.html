@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Boat</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: #fff; color: #111;
+  font: 15px/1.4 -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+button { font: inherit; min-height: 36px; padding: 0 14px; border: 1px solid #888;
+  border-radius: 4px; background: #fff; color: #111; cursor: pointer; }
+button:disabled { color: #888; border-color: #ccc; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #0a58ca; outline-offset: 2px; }
+#message { padding: 8px 16px; background: #fff3cd; border-bottom: 1px solid #ccc; }
+#views { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+#camera { position: relative; background: #222; min-height: 0; }
+#camera img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+#camera p { position: absolute; inset: 0; margin: auto; height: 1.4em; text-align: center; color: #fff; }
+#map { background: #e5e5e5; height: 100%; }
+#map p { margin: 16px; }
+#facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding: 10px 16px; border-block: 1px solid #ccc; }
+#facts b { font-weight: 600; }
+#power { padding: 8px 16px; font-size: 20px; font-weight: 700; text-align: center; color: #fff; background: #666; }
+#power.on { background: #1b7a34; }
+#power.off { background: #c62828; }
+#controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 12px 16px; }
+#controls button { min-height: 48px; font-weight: 600; }
+#start { width: 150px; }
+#stop { width: 150px; background: #111; border-color: #111; color: #fff; }
+#controls label { display: flex; align-items: center; gap: 8px; }
+#help { color: #555; margin: 0; flex: 1 1 260px; }
+#bait, #compass { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0 16px 12px; }
+#compass-note:empty, [hidden] { display: none !important; }
+.arrow { width: 28px; height: 28px; }
+.leaflet-container { font: inherit; }
+@media (max-width: 700px) {
+  #views { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="message" role="status">Connecting to the boat</div>
+<div id="views">
+  <div id="camera"><img id="frame" alt="Boat camera" hidden><p id="camera-note">Starting camera</p></div>
+  <div id="map"><p>The map needs internet. Driving still works without it.</p></div>
+</div>
+<div id="facts">
+  <span>Left <b id="left">0%</b></span>
+  <span>Right <b id="right">0%</b></span>
+  <span>Heading <b id="heading">-</b></span>
+  <span>Speed <b id="speed">-</b></span>
+  <span>Position <b id="position">-</b></span>
+  <span>Satellites <b id="satellites">0</b></span>
+  <label id="path" hidden><input id="show-path" type="checkbox"> Show path</label>
+  <button id="clear" hidden>Clear path</button>
+</div>
+<div id="power" role="status">Motors: no connection</div>
+<div id="controls">
+  <button id="start" disabled>Start motors</button>
+  <button id="stop">Stop (space)</button>
+  <label>Max power <input id="limit" type="range" min="10" max="100" step="5" value="20"> <span id="limit-text">20%</span></label>
+  <p id="help">Hold the arrow keys to drive. Let go to stop.</p>
+</div>
+<div id="bait">
+  <button id="release" disabled>Release bait</button>
+  <label for="angle">Bait angle</label>
+  <button id="less" aria-label="5 degrees less">-5°</button>
+  <input id="angle" type="range" min="0" max="270" step="5" value="0">
+  <button id="more" aria-label="5 degrees more">+5°</button>
+  <span id="angle-text"></span>
+</div>
+<div id="compass">
+  <span id="compass-note"></span>
+  <button id="spin">Calibrate compass</button>
+  <button id="north">Set north</button>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const $ = id => document.getElementById(id);
+// The Boat icon puts the key after the # in the address. Keep it, then hide it
+if (location.hash.length > 1) {
+  localStorage.setItem("boat-key", location.hash.slice(1));
+  history.replaceState(null, "", "/");
+}
+const key = { "X-Boat-Key": localStorage.getItem("boat-key") || "" };
+const page = Math.random().toString(36).slice(2);
+const keys = new Set();
+const driveKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+let refused = false, token = null, busy = false, heardAt = 0, state = null, notice = "";
+
+const post = (path, data = {}, wait = 2000) => fetch(path, {
+  method: "POST", headers: { "Content-Type": "application/json", ...key },
+  body: JSON.stringify(data), signal: AbortSignal.timeout(wait),
+}).then(reply => {
+  refused = reply.status === 403;
+  if (!reply.ok) throw new Error(reply.status);
+  return reply.json();
+});
+
+// ---- Input
+function wanted() {
+  const forward = keys.has("ArrowUp") - keys.has("ArrowDown");
+  const turn = keys.has("ArrowRight") - keys.has("ArrowLeft");
+  const limit = value => Math.max(-1, Math.min(1, value));
+  // While moving, a turn slows the inside motor; from rest, it spins on the spot
+  if (forward && turn) return turn > 0 ? [forward, forward * 0.3] : [forward * 0.3, forward];
+  return [limit(forward + turn), limit(forward - turn)];
+}
+
+async function start() {
+  if (wanted().some(Boolean)) { notice = "Let go of the controls first"; return; }
+  notice = "";
+  try {
+    token = (await post("/arm")).token;
+  } catch { notice = "Could not reach the boat"; }
+}
+
+function stop(why = "") {
+  token = null;
+  keys.clear();
+  notice = why;
+  post("/stop").catch(() => {});
+}
+
+addEventListener("keydown", event => {
+  if (event.code === "Space") { event.preventDefault(); if (!event.repeat) stop(); }
+  if (driveKeys.includes(event.code)) {
+    event.preventDefault();
+    keys.add(event.code);
+    if (!token) notice = "The motors are off. Click Start motors first, then use the arrow keys.";
+  }
+});
+addEventListener("keyup", event => {
+  if (event.code === "Space") event.preventDefault();
+  keys.delete(event.code);
+});
+addEventListener("blur", () => { keys.clear(); if (token) stop("Motors stopped because you left this window"); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && token) stop("Motors stopped because you left this window"); });
+document.addEventListener("click", event => event.target.closest("button")?.blur());
+$("start").onclick = start;
+$("stop").onclick = () => stop();
+$("limit").oninput = () => { $("limit-text").textContent = $("limit").value + "%"; };
+$("limit").onchange = () => $("limit").blur();
+$("spin").onclick = () => { stop(); post("/compass/spin").catch(() => {}); };
+$("north").onclick = () => post("/compass/north").catch(() => {});
+
+// ---- Bait servo
+let angleSentAt = 0;
+const turnTo = angle => {
+  angle = Math.max(0, Math.min(270, angle));
+  $("angle").value = angle;
+  angleSentAt = performance.now();
+  post("/servo/angle", { angle }).catch(() => { notice = "Could not move the bait servo"; });
+};
+$("release").onclick = () => post("/servo/release").catch(() => { notice = "Could not release the bait"; });
+$("less").onclick = () => turnTo(+$("angle").value - 5);
+$("more").onclick = () => turnTo(+$("angle").value + 5);
+$("angle").oninput = () => { if (performance.now() - angleSentAt > 120) turnTo(+$("angle").value); };
+$("angle").onchange = () => { turnTo(+$("angle").value); $("angle").blur(); };
+
+// ---- Talk to the boat ten times a second
+async function tick() {
+  if (busy) return;
+  busy = true;
+  const used = token;
+  const [left, right] = used ? wanted() : [0, 0];
+  try {
+    state = await post("/control", { page, sent: performance.now() / 1000, token: used,
+      left, right, limit: +$("limit").value }, 500);
+    heardAt = performance.now();
+    if (used && used === token && !state.motors.armed) token = null;
+  } catch { /* the message bar shows a lost connection */ }
+  busy = false;
+}
+setInterval(tick, 100);
+
+// ---- Show what the boat says
+function show() {
+  const online = heardAt && performance.now() - heardAt < 1200;
+  const text = refused ? "This page isn't paired with the boat. Open it with the Boat icon." : !online ? "Looking for the boat. If it was moving, its motors stop by themselves."
+    : state.motors.fault || notice || state.motors.note
+    || (state.sim ? "Simulation. No real boat is connected." : "");
+  $("message").textContent = text;
+  $("message").hidden = !text;
+  // What the boat itself reports, not what this page asked for
+  const power = !online ? "" : state.motors.armed ? "on" : "off";
+  $("power").className = power;
+  $("power").textContent = power ? "Motors " + power.toUpperCase() : "Motors: no connection";
+  $("start").disabled = !online || !!token || !!state.motors.fault || state.compass.calibrating !== null;
+  if (!state) return;
+  const { motors, gps, compass, camera, servo } = state;
+  $("release").disabled = !online || servo.angle === null || servo.moving || !!servo.fault;
+  for (const id of ["less", "more", "angle"]) $(id).disabled = !online;
+  if (servo.angle !== null && !servo.moving && performance.now() - angleSentAt > 1000) $("angle").value = servo.angle;
+  $("angle-text").textContent = servo.fault || (servo.angle === null ? "Set an angle first" : servo.angle + "°");
+  $("left").textContent = online ? motors.left + "%" : "?";
+  $("right").textContent = online ? motors.right + "%" : "?";
+  $("heading").textContent = online && compass.heading !== null
+    ? `${compass.heading}° ${["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(compass.heading / 45) % 8]}` : "-";
+  $("speed").textContent = online && gps.fix ? gps.speed.toFixed(1) + " km/h" : "-";
+  $("position").textContent = gps.fix ? `${gps.lat.toFixed(5)}, ${gps.lon.toFixed(5)}` : gps.note;
+  $("satellites").textContent = gps.satellites;
+  const spinning = compass.calibrating !== null;
+  $("compass-note").textContent = spinning
+    ? `Slowly turn the boat clockwise, two full circles. ${compass.calibrating} s left` : compass.note;
+  $("spin").disabled = !online || spinning || !!token;
+  $("north").disabled = !online || spinning || !compass.spun || !!token;
+  const seeing = online && camera.live;
+  $("camera-note").textContent = online ? camera.note : "No connection";
+  $("camera-note").hidden = seeing;
+  $("frame").hidden = !seeing;
+  draw(online);
+}
+setInterval(show, 150);
+
+// ---- Camera: ask for the next picture only after the last one arrives, so video never lags
+async function watch() {
+  let last = 0, url = null;
+  for (;;) {
+    try {
+      const reply = await fetch("/frame?" + last, { headers: key, signal: AbortSignal.timeout(4000) });
+      if (!reply.ok) throw 0;
+      last = +reply.headers.get("X-Frame");
+      const next = URL.createObjectURL(await reply.blob());
+      $("frame").src = next;
+      await $("frame").decode().catch(() => {});
+      if (url) URL.revokeObjectURL(url);
+      url = next;
+    } catch {
+      last = 0;
+      await new Promise(done => setTimeout(done, 500));
+    }
+  }
+}
+watch();
+
+// ---- Map
+let map, boat, trail, arrow;
+if (window.L) {
+  $("map").textContent = "";
+  map = L.map("map").setView([20, 0], 2);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 21, maxNativeZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map);
+  trail = L.polyline([], { color: "#c62828", weight: 2 });
+  $("clear").hidden = $("path").hidden = false;
+  const showPath = () => {
+    const on = $("show-path").checked;
+    localStorage.setItem("show-path", on);
+    $("clear").disabled = !on;
+    on ? trail.addTo(map) : trail.remove();
+  };
+  $("show-path").checked = localStorage.getItem("show-path") !== "false";
+  $("show-path").onchange = () => { showPath(); $("show-path").blur(); };
+  showPath();
+  $("clear").onclick = () => trail.setLatLngs([]);
+}
+
+function draw(online) {
+  const { gps, compass } = state;
+  if (!map || !gps.fix) return;
+  const here = L.latLng(gps.lat, gps.lon);
+  if (!boat) {
+    boat = L.marker(here, { icon: L.divIcon({ className: "", iconSize: [28, 28],
+      html: '<svg class="arrow" viewBox="0 0 28 28"><path stroke="#fff" stroke-width="2" fill="#c62828"/></svg>' }) }).addTo(map);
+    arrow = boat.getElement().querySelector("svg");
+    map.setView(here, 18);
+  }
+  boat.setLatLng(here).setOpacity(online ? 1 : 0.4);
+  // An arrow when the direction is known, otherwise a dot
+  const known = compass.heading !== null;
+  arrow.firstChild.setAttribute("d", known ? "M14 2 L23 25 L14 20 L5 25 Z" : "M14 7 a7 7 0 1 0 .01 0 Z");
+  arrow.style.transform = known ? `rotate(${compass.heading}deg)` : "";
+  const points = trail.getLatLngs();
+  if (!points.length || points.at(-1).distanceTo(here) > 1.5) {
+    trail.addLatLng(here);
+    if (points.length > 3000) trail.setLatLngs(points.slice(-2000));
+  }
+  if (!map.getBounds().pad(-0.15).contains(here)) map.panTo(here);
+}
+</script>
+</body>
+</html>
