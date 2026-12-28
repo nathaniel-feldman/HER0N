@@ -9,6 +9,17 @@ The Pi runs a small web server. You open its page on your laptop to drive.
 | [`pi/index.html`](pi/index.html) | The control page |
 | [`pi/setup.sh`](pi/setup.sh) | Makes the boat start whenever the Pi turns on |
 | [`install.sh`](install.sh) | Copies everything to the Pi and runs the setup |
+| [`make-icon.sh`](make-icon.sh) | Makes the Boat icon on a Mac. `install.sh` runs it for you |
+
+## Get the code
+
+On your laptop:
+
+```bash
+git clone https://github.com/nathaniel-feldman/HER0N.git && cd HER0N
+```
+
+Run the laptop commands below from this `HER0N` folder.
 
 ## Try it without a boat
 
@@ -16,7 +27,7 @@ The Pi runs a small web server. You open its page on your laptop to drive.
 python3 software/pi/server.py --sim
 ```
 
-Then open <http://localhost:8000>.
+Then open <http://localhost:8000>. Press **Ctrl+C** to stop it.
 
 ## Set up the Pi
 
@@ -44,7 +55,7 @@ git clone https://github.com/joan2937/pigpio ~/pigpio-src && cd ~/pigpio-src && 
 sudo raspi-config nonint do_serial_hw 0 && sudo raspi-config nonint do_serial_cons 1 && sudo raspi-config nonint do_i2c 0 && sudo reboot
 ```
 
-**4. Install the boat.** Run this on your laptop, from this repo. It works on macOS and Linux; on Windows, use WSL.
+**4. Install the boat.** Run this on your laptop, from the `HER0N` folder. It works on macOS and Linux; on Windows, use WSL.
 
 ```bash
 ./software/install.sh pi@raspberrypi.local
@@ -59,7 +70,7 @@ The installer creates a file called `pi/key`. Anyone with that key on your netwo
 1. Turn on the Pi, then connect the LiPo.
 2. Put the laptop on the same Wi-Fi as the Pi and open the page. The map also needs internet; driving does not. Away from home, use a phone hotspot, and add it to the Pi with `sudo nmtui` before you leave.
 3. First time only: press **Calibrate compass**, turn the boat clockwise through two full circles, point it north, then press **Set north**.
-4. Press **Start motors** and hold the arrow keys. **Space stops everything.**
+4. Press **Start motors** and hold the arrow keys. **Space stops the motors.**
 5. Set a bait angle once, then use **Release bait**.
 
 The motors stop by themselves if you let go, leave the page or lose the connection for 0.7 seconds.

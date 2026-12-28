@@ -15,7 +15,8 @@
 | Bait servo | 1 | Miuzei 20 kg digital servo, 270° |
 | Camera | 1 | Any USB webcam, or a Pi ribbon-cable camera |
 | Box | 1 | Clip-lid food container (Tupperware style), big enough for both batteries and the Pi |
-| Wire and connectors | - | 14 AWG wire, XT60 connectors, jumper wires, heat shrink |
+| Wire and connectors | - | 14 AWG wire, XT60 connectors, jumper wires, heat shrink, micro-USB cable for the Pi |
+| Propeller adapters | 2 | To fit the propellers to the motor shafts. Often included with the motors |
 | Charger | 1 | 80 W LiPo balance charger |
 
 The ESCs must be bidirectional, because the code uses 1500 µs as stop and drives both ways from there.
@@ -33,8 +34,8 @@ There are two separate power sources. **The LiPo runs only the motors. The power
 | Right ESC | Signal (yellow or white) | 18 (GPIO 24) |
 | Right ESC | Ground (black or brown) | 14 |
 | Bait servo | Power (red) | 4 (5 V) |
-| Bait servo | Ground (black) | 6 |
-| Bait servo | Signal (white) | 8 (GPIO 14) |
+| Bait servo | Ground (black or brown) | 6 |
+| Bait servo | Signal (white or orange) | 8 (GPIO 14) |
 | GPS and compass | VCC | 2 (5 V) |
 | GPS and compass | GND | 9 |
 | GPS | TX | 10 (GPIO 15) |
@@ -45,9 +46,9 @@ There are two separate power sources. **The LiPo runs only the motors. The power
 
 These are physical pin numbers. Run `pinout` on the Pi to see where they are.
 
-**ESC plugs:** slide the red wire out of each plug and tape its metal end. The left plug then covers pins 35-37-39 and the right one covers 14-16-18, with the middle slot empty.
+**ESC plugs:** slide the 5 V wire (red or orange) out of each plug and tape its metal end. The left plug then covers pins 35-37-39 and the right one covers 14-16-18, with the middle slot empty.
 
-**Servo plug:** swap the red and black wires inside it, so the order is red, black, white. It then fits straight onto pins 4-6-8. Check that white is on 8 before turning on the Pi, because a backward plug can damage it.
+**Servo plug:** swap the power and ground wires inside it, so the order is power, ground, signal. It then fits straight onto pins 4-6-8. Check that the signal wire is on 8 before turning on the Pi, because a backward plug can damage it.
 
 **GPS and compass:** go by the labels on the module, not the wire colors, which vary. Check that yours accepts 5 V, and that SDA and SCL read 3.3 V or less before connecting them.
 

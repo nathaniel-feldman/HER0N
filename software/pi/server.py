@@ -25,9 +25,10 @@ MAX_LAG = 0.4         # ignore commands delayed more than this
 COMPASS_FILE = HERE / ("compass-sim.json" if SIM else "compass.json")
 PID_FILE = HERE / "server.pid"
 KEY_FILE = HERE / "key"
-KEY = KEY_FILE.read_text().strip() if KEY_FILE.exists() else ""
+# The simulation only opens on this computer, so it needs no key
+KEY = KEY_FILE.read_text().strip() if KEY_FILE.exists() and not SIM else ""
 # Only open to the network when there is a key to keep strangers out
-ADDRESS = "0.0.0.0" if KEY and not SIM else "127.0.0.1"
+ADDRESS = "0.0.0.0" if KEY else "127.0.0.1"
 now = time.monotonic
 
 

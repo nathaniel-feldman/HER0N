@@ -1,18 +1,18 @@
 # Assembly
 
-You need the [printed parts](../cad/), the [electronics](../electronics/), a soldering iron, M3 heat-set inserts and M3 screws.
+You need the [printed parts](../cad/), the [electronics](../electronics/), a soldering iron, M3 heat-set inserts, M3 screws and waterproof epoxy.
 
 ## 1. Frame
 
-1. Press heat-set inserts into the 4.0 mm holes in the hulls, bows, decks and motor mounts.
-2. Join three hull sections per side. Add a bow to one end and a cap to the other.
+1. Use the soldering iron to press heat-set inserts into the 4.0 mm holes you need in the hulls, bows, decks and motor mounts.
+2. Glue three hull sections end to end for each side, with a bow on one end and a cap on the other. These joints have no screw holes.
 3. **Leak test:** float each hull for 30 minutes with a paper towel inside. Seal any wet seams with epoxy and test again.
 4. Build four crossbars, each one deck between two short arms.
 5. Screw the crossbars across the two hulls. Use the [photo of the finished boat](images/boat.jpg) for spacing: one near the motors, two under the electronics box and one at the far end for the bait servo.
 
 ## 2. Motors
 
-1. Screw one motor mount onto each hull, then bolt a motor to each mount.
+1. Screw one motor mount onto each hull, just behind the first crossbar at the pointed end. Bolt a motor to each mount, facing the pointed end.
 2. Leave the propellers **off** for now.
 
 ![Motor and propeller on its mount](images/motor.jpg)
@@ -38,5 +38,5 @@ Do these in order, after [setting up the software](../software/).
 
 1. **Propellers off:** press the up arrow at low power. Both motors should spin up, and stop when you let go.
 2. **Connection loss:** while the motors spin, turn off your laptop's Wi-Fi. They should stop within about a second.
-3. **Propellers on, boat clamped down:** at 20% power, check that both push the boat forward. If one pushes backward, change its direction as described in the [software guide](../software/#settings).
+3. **Propellers on, boat clamped down:** at 20% power, check that both push the boat forward. If one pushes backward, change its direction as described in the [software guide](../software/#settings). Then hold the right arrow: the boat should try to turn right. If it turns left, swap the two ESC plugs on the Pi and repeat this check.
 4. **Shallow, calm water, on a line:** check for leaks and balance before driving away.
