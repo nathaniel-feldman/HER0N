@@ -8,12 +8,13 @@ You need the [printed parts](../cad/), the [electronics](../electronics/), a sol
 2. Super glue three hull sections end to end for each side, with a bow on one end and a cap on the other. These joints have no screw holes.
 3. **Leak test:** float each hull for 30 minutes with a paper towel inside. Seal any wet seams with epoxy and test again.
 4. Build four crossbars, each one deck between two short arms.
-5. Screw the crossbars across the two hulls. Use the [photo of the finished boat](images/boat.jpg) for spacing: one near the motors, two under the electronics box and one at the far end for the bait servo.
+5. Screw the crossbars across the two hulls. The design is modular, so you can put them wherever the holes line up. [This boat](images/boat.jpg) has one near the motors, two under the electronics box and one at the far end for the bait servo. See the [screw lengths](../cad/README.md#printed-parts).
 
 ## 2. Motors
 
-1. Screw one motor mount onto each hull, just behind the first crossbar at the pointed end. Bolt a motor to each mount, facing the pointed end.
-2. Leave the propellers **off** for now.
+1. Screw one motor mount onto each hull, at the same spot on both sides. This boat has them near the pointed end, which keeps the wiring simple, but any spot where the holes line up works.
+2. Bolt a motor to each mount, both facing the same way.
+3. Leave the propellers **off** for now. When you fit them later, turn each one by hand to check that it clears the frame, box and wires.
 
 ![Motor and propeller on its mount](images/motor.jpg)
 
