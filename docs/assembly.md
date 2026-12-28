@@ -1,11 +1,11 @@
 # Assembly
 
-You need the [printed parts](../cad/), the [electronics](../electronics/), a soldering iron, M3 heat-set inserts, M3 screws and waterproof epoxy.
+You need the [printed parts](../cad/), the [electronics](../electronics/), a soldering iron, M3 heat-set inserts, M3 screws, super glue, and epoxy for sealing leaks.
 
 ## 1. Frame
 
 1. Use the soldering iron to press heat-set inserts into the 4.0 mm holes you need in the hulls, bows, decks and motor mounts.
-2. Glue three hull sections end to end for each side, with a bow on one end and a cap on the other. These joints have no screw holes.
+2. Super glue three hull sections end to end for each side, with a bow on one end and a cap on the other. These joints have no screw holes.
 3. **Leak test:** float each hull for 30 minutes with a paper towel inside. Seal any wet seams with epoxy and test again.
 4. Build four crossbars, each one deck between two short arms.
 5. Screw the crossbars across the two hulls. Use the [photo of the finished boat](images/boat.jpg) for spacing: one near the motors, two under the electronics box and one at the far end for the bait servo.
